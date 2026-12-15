@@ -1,0 +1,6 @@
+
+logs/
+reports/
+*.tmp
+*.bak
+.env
