@@ -14,6 +14,9 @@
 CPU_WARNING_THRESHOLD=80
 CPU_CRITICAL_THRESHOLD=90
 
+MEMORY_WARNING_THRESHOLD=80
+MEMORY_CRITICAL_THRESHOLD=90
+
 
 # ----------------------------------------------------------
 # 1. System Information Collection
@@ -79,6 +82,42 @@ fi
 read -r LOAD_1MIN LOAD_5MIN LOAD_15MIN < <(
     awk '{print $1, $2, $3}' /proc/loadavg)
 
+ # Memory Information Collection
+
+read -r TOTAL_MEMORY AVAILABLE_MEMORY < <(
+    free -m | awk '/Mem:/ {print $2, $7}'
+)
+
+# Memory Utilization Calculation
+
+USED_MEMORY=$((TOTAL_MEMORY - AVAILABLE_MEMORY))
+
+if [ "$TOTAL_MEMORY" -gt 0 ]; then
+    MEMORY_PERCENT=$((USED_MEMORY * 100 / TOTAL_MEMORY))
+else
+    MEMORY_PERCENT="N/A"
+fi
+
+# Memory Health Classification
+
+if [ "$MEMORY_PERCENT" = "N/A" ]; then
+    MEMORY_STATUS="UNKNOWN"
+elif [ "$MEMORY_PERCENT" -ge "$MEMORY_CRITICAL_THRESHOLD" ]; then
+    MEMORY_STATUS="CRITICAL"
+elif [ "$MEMORY_PERCENT" -ge "$MEMORY_WARNING_THRESHOLD" ]; then
+    MEMORY_STATUS="WARNING"
+else
+    MEMORY_STATUS="NORMAL"
+fi
+
+# Memory Usage Formatting
+
+if [ "$MEMORY_PERCENT" = "N/A" ]; then
+    MEMORY_USAGE="N/A"
+else
+    MEMORY_USAGE="${MEMORY_PERCENT}%"
+fi
+
 
 # ----------------------------------------------------------
 # 4. Report Header
@@ -116,4 +155,19 @@ printf "%-18s : %s\n" \
     "Load Average (5m)"  "$LOAD_5MIN" \
     "Load Average (15m)" "$LOAD_15MIN" \
     "CPU STATUS" "$CPU_STATUS" 
+echo "================================================"
+
+# Memory Monitoring Report
+
+echo
+echo "[ MEMORY MONITORING ]"
+echo "------------------------------------------------"
+
+printf "%-18s : %s\n" \
+    "Total Memory"     "$TOTAL_MEMORY MiB" \
+    "Available Memory" "$AVAILABLE_MEMORY MiB" \
+    "Used Memory"      "$USED_MEMORY MiB" \
+    "Memory Usage"     "$MEMORY_USAGE" \
+    "Memory Status"    "$MEMORY_STATUS"
+
 echo "================================================"
