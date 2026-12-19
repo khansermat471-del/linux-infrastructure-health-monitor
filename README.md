@@ -1,22 +1,70 @@
-# Linux Infrastructure Health Monitor
-
+Linux Infrastructure Health Monitor
 Reliability is engineered, not assumed.
 
-## Project Overview
+Overview
 
-Infrastructure rarely fails without warning. The challenge is recognising the signals before they become incidents.
+A Bash-based infrastructure monitoring tool designed to collect system health metrics, identify resource bottlenecks and detect operational failures.
 
-This project is a Bash-based Linux monitoring tool designed to automate system health checks, identify resource bottlenecks and detect operational failures.
+Inspired by the reliability requirements of trading infrastructure, this project demonstrates Linux system administration, shell scripting, process diagnostics and operational automation.
 
-Inspired by the demands of trading infrastructure, the project focuses on CPU utilisation, memory pressure, disk capacity, critical processes and system services.
+Features
+- System information collection
+- CPU utilization and load averages
+- Memory and root filesystem monitoring
+- Zombie and uninterruptible process detection
+- Top five CPU and memory-consuming processes
+- SSH and system logging service monitoring
+- Configurable thresholds
+- Persistent logging and Cron automation
+- Dynamic configuration paths
 
-## Engineering Philosophy
+Architecture
 
-- Detect problems before they escalate.
-- Automate what can be automated.
-- Make failures observable.
-- Prioritise simplicity, reliability and maintainability.
+linux-infrastructure-health-monitor/
+├── config/thresholds.conf
+├── scripts/monitor.sh
+├── tests/
+├── docs/
+├── logs/
+├── reports/
+├── .gitignore
+└── README.md
 
-## Project Status
+Getting Started
 
-Under active development.
+git clone https://github.com/khansermat471-del/linux-infrastructure-health-monitor.git
+cd linux-infrastructure-health-monitor
+mkdir -p logs
+bash scripts/monitor.sh
+
+Configuration
+Resource	Warning	Critical
+CPU         80%     	90%
+Memory	    80%     	90%
+Disk    	80%     	90%
+
+Logging
+
+bash scripts/monitor.sh | tee -a logs/health.log
+
+Automation
+
+Scheduled execution every five minutes using Cron.
+
+Testing
+
+Manual validation covers threshold boundaries, invalid disk inputs, missing configuration, path portability and scheduled execution.
+
+Engineering Philosophy
+
+Detect problems before they escalate. Automate repetitive operational tasks. Make failures observable. Prioritize simplicity, reliability and maintainability.
+
+Limitations and Future Improvements
+
+Single-host monitoring, manual classification tests, no external alerting or centralized metrics storage. Log rotation and comprehensive automated testing remain future improvements.
+
+Author
+
+Sermat Khan
+
+Linux Systems and Infrastructure Engineering

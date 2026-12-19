@@ -12,6 +12,18 @@
 # 1. THRESHOLD CONFIGURATION
 # --------------------------------------------------
 
+# ==================================================
+# PATH AND THRESHOLD CONFIGURATION
+# ==================================================
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd) || exit 1
+
+PROJECT_DIR=$(dirname "$SCRIPT_DIR")
+
+source "$PROJECT_DIR/config/thresholds.conf" || exit 1
+
+# ==================================================
+
 CPU_WARNING_THRESHOLD=80
 CPU_CRITICAL_THRESHOLD=90
 
