@@ -1,70 +1,97 @@
-Linux Infrastructure Health Monitor
-Reliability is engineered, not assumed.
+# Linux Infrastructure Health Monitor
 
-Overview
+> Reliability is engineered, not assumed.
 
-A Bash-based infrastructure monitoring tool designed to collect system health metrics, identify resource bottlenecks and detect operational failures.
+## Overview
 
-Inspired by the reliability requirements of trading infrastructure, this project demonstrates Linux system administration, shell scripting, process diagnostics and operational automation.
+A Bash-based Linux infrastructure monitoring tool designed to identify resource bottlenecks and detect operational failures.
 
-Features
-- System information collection
-- CPU utilization and load averages
-- Memory and root filesystem monitoring
-- Zombie and uninterruptible process detection
+Inspired by the reliability requirements of trading infrastructure.
+
+## Features
+
+- CPU utilization and load average monitoring
+- Memory utilization monitoring
+- Root filesystem capacity monitoring
+- Zombie and D-state process detection
 - Top five CPU and memory-consuming processes
 - SSH and system logging service monitoring
-- Configurable thresholds
-- Persistent logging and Cron automation
+- Configurable health thresholds
+- Persistent logging
+- Automated execution using Cron
 - Dynamic configuration paths
 
-Architecture
+## Repository Structure
 
+```text
 linux-infrastructure-health-monitor/
-├── config/thresholds.conf
-├── scripts/monitor.sh
-├── tests/
+├── config/
+│   └── thresholds.conf
 ├── docs/
-├── logs/
-├── reports/
+│   ├── architecture.md
+│   └── testing.md
+├── scripts/
+│   └── monitor.sh
+├── tests/
+│   ├── test_cpu.sh
+│   ├── test_disk.sh
+│   └── test_memory.sh
 ├── .gitignore
 └── README.md
+```
 
-Getting Started
+## Getting Started
 
+```bash
 git clone https://github.com/khansermat471-del/linux-infrastructure-health-monitor.git
 cd linux-infrastructure-health-monitor
 mkdir -p logs
 bash scripts/monitor.sh
+```
 
-Configuration
-Resource	Warning	Critical
-CPU         80%     	90%
-Memory	    80%     	90%
-Disk    	80%     	90%
+## Configuration
 
-Logging
+Thresholds are defined in `config/thresholds.conf`.
 
+| Resource | Warning | Critical |
+|----------|---------|----------|
+| CPU      | 80%     | 90%      |
+| Memory   | 80%     | 90%      |
+| Disk     | 80%     | 90%      |
+
+## Logging
+
+```bash
 bash scripts/monitor.sh | tee -a logs/health.log
+```
 
-Automation
+## Automation
 
-Scheduled execution every five minutes using Cron.
+The monitor supports scheduled execution every five minutes using Cron.
 
-Testing
+## Documentation
 
-Manual validation covers threshold boundaries, invalid disk inputs, missing configuration, path portability and scheduled execution.
+- [System Architecture](docs/architecture.md)
+- [Testing and Validation](docs/testing.md)
 
-Engineering Philosophy
+## Engineering Philosophy
 
-Detect problems before they escalate. Automate repetitive operational tasks. Make failures observable. Prioritize simplicity, reliability and maintainability.
+- Detect problems before they escalate.
+- Automate repetitive operational tasks.
+- Make failures observable.
+- Prioritize simplicity and maintainability.
 
-Limitations and Future Improvements
+## Current Limitations
 
-Single-host monitoring, manual classification tests, no external alerting or centralized metrics storage. Log rotation and comprehensive automated testing remain future improvements.
+- Single-host monitoring
+- Manual classification tests
+- No centralized metrics storage
+- No external alerting
+- No automatic log rotation
 
-Author
+## Author
 
-Sermat Khan
+**Sermat Khan**
 
 Linux Systems and Infrastructure Engineering
+
