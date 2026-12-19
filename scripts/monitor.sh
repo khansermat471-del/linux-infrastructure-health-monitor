@@ -151,7 +151,66 @@ else
 fi
 
 
-# 12. REPORT HEADER
+# 
+# 12. PROCESS AND SERVICE MONITORING
+# ==================================================
+
+# Critical Process Monitoring
+
+if pgrep -x sshd > /dev/null; then
+    SSH_PROCESS_STATUS="RUNNING"
+else
+    SSH_PROCESS_STATUS="STOPPED"
+fi
+
+
+# Unhealthy Process Detection
+
+read -r ZOMBIE_COUNT D_STATE_COUNT < <(
+    ps -eo state | awk '
+        $1=="Z" {zombie++}
+        $1=="D" {blocked++}
+        END {print zombie+0, blocked+0}
+    '
+)
+
+
+# Top Five CPU-Consuming Processes
+
+TOP_CPU_PROCESSES=$(
+    ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
+)
+
+
+# Top Five Memory-Consuming Processes
+
+TOP_MEMORY_PROCESSES=$(
+    ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6
+)
+
+
+# SSH Service Monitoring
+
+if systemctl is-active --quiet ssh; then
+    SSH_SERVICE_STATUS="ACTIVE"
+elif systemctl is-failed --quiet ssh; then
+    SSH_SERVICE_STATUS="FAILED"
+else
+    SSH_SERVICE_STATUS="NOT ACTIVE"
+fi
+
+
+# System Logging Service Monitoring
+
+if systemctl is-active --quiet systemd-journald; then
+    JOURNAL_SERVICE_STATUS="ACTIVE"
+elif systemctl is-failed --quiet systemd-journald; then
+    JOURNAL_SERVICE_STATUS="FAILED"
+else
+    JOURNAL_SERVICE_STATUS="NOT ACTIVE"
+fi
+
+# 13. REPORT HEADER
 # --------------------------------------------------
 
 echo "================================================"
@@ -159,7 +218,7 @@ echo " APEX CAPITAL - INFRASTRUCTURE HEALTH MONITOR"
 echo "================================================"
 
 
-# 13. SYSTEM INFORMATION REPORT
+# 14. SYSTEM INFORMATION REPORT
 # --------------------------------------------------
 
 echo
@@ -176,7 +235,7 @@ printf "%-18s : %s\n" \
     "CPU Units"    "$CPU_UNITS"
 
 
-# 14. CPU MONITORING REPORT
+# 15. CPU MONITORING REPORT
 # --------------------------------------------------
 
 echo
@@ -191,7 +250,7 @@ printf "%-18s : %s\n" \
     "CPU Status"         "$CPU_STATUS"
 
 
-# 15. MEMORY MONITORING REPORT
+# 16. MEMORY MONITORING REPORT
 # --------------------------------------------------
 
 echo
@@ -206,7 +265,7 @@ printf "%-18s : %s\n" \
     "Memory Status"    "$MEMORY_STATUS"
 
 
-# 16. DISK MONITORING REPORT
+# 17. DISK MONITORING REPORT
 # --------------------------------------------------
 
 echo
@@ -224,3 +283,56 @@ printf "%-18s : %s\n" \
 
 echo "================================================"
 
+
+if pgrep -x sshd >/dev/null; then 
+	SSH_PROCESS_STATUS="RUNNING"
+else
+    SSH_PROCESS_STATUS="STOPPED"
+fi
+
+
+
+# 18. PROCESS AND SERVICE MONITORING REPORT
+# ==================================================
+
+# Process Health Report
+
+echo
+echo "[ PROCESS MONITORING ]"
+echo "------------------------------------------------"
+
+printf "%-18s : %s\n" \
+    "SSH Process"       "$SSH_PROCESS_STATUS" \
+    "Zombie Processes"  "$ZOMBIE_COUNT" \
+    "D-State Processes" "$D_STATE_COUNT"
+
+
+# Top CPU Processes Report
+
+echo
+echo "[ TOP 5 CPU PROCESSES ]"
+echo "------------------------------------------------"
+
+printf "%s\n" "$TOP_CPU_PROCESSES"
+
+
+# Top Memory Processes Report
+
+echo
+echo "[ TOP 5 MEMORY PROCESSES ]"
+echo "------------------------------------------------"
+
+printf "%s\n" "$TOP_MEMORY_PROCESSES"
+
+
+# System Service Health Report
+
+echo
+echo "[ SERVICE MONITORING ]"
+echo "------------------------------------------------"
+
+printf "%-18s : %s\n" \
+    "SSH Service"     "$SSH_SERVICE_STATUS" \
+    "Logging Service" "$JOURNAL_SERVICE_STATUS"
+
+echo "================================================"
