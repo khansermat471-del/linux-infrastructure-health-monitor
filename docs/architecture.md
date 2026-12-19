@@ -67,11 +67,11 @@ making it more useful than free memory alone.
 
 Default resource thresholds:
 
-| Status                        |  Utilization 
-               
-| NORMAL                        | Below 80% 
-| WARNING                       | 80% to below 90% 
-| CRITICAL                      | 90% or above 
+| Status   | Utilization      |
+|----------|------------------|
+| NORMAL   | Below 80%        |
+| WARNING  | 80% to below 90% |
+| CRITICAL | 90% or above     |
 
 Critical thresholds are evaluated before warning
 thresholds to ensure correct classification.
